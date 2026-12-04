@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "title": "Адвент «Метр за метром»: лучший проект района",
+  "start": "2026-12-06",
+  "end": "2026-12-31",
+  "openHourMsk": 11,
+  "channel": "https://t.me/Max_pro_flat",
+  "startAppLink": "https://t.me/Metr_design_bot/map?startapp=adv-",
+  "prize": "скидка 30 000 ₽ на стоимость услуг. Если покупка новостройки — кэшбэк 30 000 ₽ с покупки",
+  "drawNote": "Откройте все 25 окошек — и 31 декабря вы участвуете в розыгрыше. Окошко засчитывается, если открыть его в течение 24 часов — с 11:00 до 11:00.",
+  "drawStrict": true,
+  "pollOptions": [
+    "🔥 Хочу тут жить",
+    "👍 Интересно",
+    "🤔 Спорно",
+    "👎 Не моё"
+  ],
+  "rounds": [
+    {
+      "date": "2026-12-30",
+      "hourMsk": 11,
+      "label": "Четвертьфинал: 8 → 4"
+    },
+    {
+      "date": "2026-12-30",
+      "hourMsk": 17,
+      "label": "Полуфинал: 4 → 2"
+    },
+    {
+      "date": "2026-12-31",
+      "hourMsk": 11,
+      "label": "Финальная дуэль"
+    },
+    {
+      "date": "2026-12-31",
+      "hourMsk": 15,
+      "label": "Итоги и розыгрыш"
+    }
+  ],
+  "finale": {
+    "date": "2026-12-31",
+    "duelHourMsk": 11,
+    "resultsHourMsk": 15,
+    "window": false
+  },
+  "days": [
+    {
+      "day": 1,
+      "date": "2026-12-06",
+      "locked": true
+    },
+    {
+      "day": 2,
+      "date": "2026-12-07",
+      "locked": true
+    },
+    {
+      "day": 3,
+      "date": "2026-12-08",
+      "locked": true
+    },
+    {
+      "day": 4,
+      "date": "2026-12-09",
+      "locked": true
+    },
+    {
+      "day": 5,
+      "date": "2026-12-10",
+      "locked": true
+    },
+    {
+      "day": 6,
+      "date": "2026-12-11",
+      "locked": true
+    },
+    {
+      "day": 7,
+      "date": "2026-12-12",
+      "locked": true
+    },
+    {
+      "day": 8,
+      "date": "2026-12-13",
+      "locked": true
+    },
+    {
+      "day": 9,
+      "date": "2026-12-14",
+      "locked": true
+    },
+    {
+      "day": 10,
+      "date": "2026-12-15",
+      "locked": true
+    },
+    {
+      "day": 11,
+      "date": "2026-12-16",
+      "locked": true
+    },
+    {
+      "day": 12,
+      "date": "2026-12-17",
+      "locked": true
+    },
+    {
+      "day": 13,
+      "date": "2026-12-18",
+      "locked": true
+    },
+    {
+      "day": 14,
+      "date": "2026-12-19",
+      "locked": true
+    },
+    {
+      "day": 15,
+      "date": "2026-12-20",
+      "locked": true
+    },
+    {
+      "day": 16,
+      "date": "2026-12-21",
+      "locked": true
+    },
+    {
+      "day": 17,
+      "date": "2026-12-22",
+      "locked": true
+    },
+    {
+      "day": 18,
+      "date": "2026-12-23",
+      "locked": true
+    },
+    {
+      "day": 19,
+      "date": "2026-12-24",
+      "locked": true
+    },
+    {
+      "day": 20,
+      "date": "2026-12-25",
+      "locked": true
+    },
+    {
+      "day": 21,
+      "date": "2026-12-26",
+      "locked": true
+    },
+    {
+      "day": 22,
+      "date": "2026-12-27",
+      "locked": true
+    },
+    {
+      "day": 23,
+      "date": "2026-12-28",
+      "locked": true
+    },
+    {
+      "day": 24,
+      "date": "2026-12-29",
+      "locked": true
+    },
+    {
+      "day": 25,
+      "date": "2026-12-30",
+      "locked": true,
+      "final": true
+    }
+  ]
+}

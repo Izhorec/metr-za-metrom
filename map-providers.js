@@ -1,6 +1,6 @@
 /* =========================================================
    Карта «Метр за метром»: Leaflet + MapLibre, векторные стили OpenFreeMap (без ключа)
-   Интерфейс: init(el, opts) · setTheme(dark) · setProjects(list, onClick) · fit(points, fallback) · resize()
+   Интерфейс: init(el, opts) · setTheme(dark) · setProjects(list, onClick) · fit(points, fallback) · setAdvent/clearAdvent/flyTo (адвент) · resize()
    ========================================================= */
 window.MapProviders = (function () {
   "use strict";
@@ -44,7 +44,7 @@ window.MapProviders = (function () {
 
   function openfreemap(cfg) {
     const styles = {};
-    let map, gl, cluster, dark;
+    let map, gl, cluster, dark, advLayer;
     async function style(isDark) {
       const key = isDark ? "dark" : "light";
       if (!styles[key]) styles[key] = tweakStyle(await (await fetch(cfg[key])).json(), TWEAKS[key]);
@@ -66,6 +66,7 @@ window.MapProviders = (function () {
           iconCreateFunction: (c) => L.divIcon({ className: "mk-wrap", html: clusterEl(c.getAllChildMarkers().map((m) => m.options.project)), iconSize: [44, 44] })
         });
         map.addLayer(cluster);
+        advLayer = L.layerGroup().addTo(map);
       },
       async setTheme(isDark) {
         if (isDark === dark || !gl) return; dark = isDark;
@@ -82,6 +83,23 @@ window.MapProviders = (function () {
       fit(points, fallback) {
         if (points.length) map.fitBounds(points, { padding: [44, 44], maxZoom: 13 });
         else map.setView(fallback.center, fallback.zoom);
+      },
+      // Праздничная метка адвента: отдельный слой, вне кластеров (работает и для проектов, которых уже нет на карте)
+      setAdvent(p, day, onClick) {
+        advLayer.clearLayers();
+        const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.1 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z" fill="#F7C948" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+        const el = '<div class="mk-adv"><i class="mk-adv__pulse"></i><div class="mk-adv__pin"><b>' + day + '</b></div><span class="mk-adv__star">' + star + '</span></div>';
+        const m = L.marker([p.lat, p.lng], { title: p.name, zIndexOffset: 2000,
+          icon: L.divIcon({ className: "mk-wrap", html: el, iconSize: [44, 54], iconAnchor: [22, 50] }) });
+        if (onClick) m.on("click", () => onClick(p));
+        advLayer.addLayer(m);
+      },
+      clearAdvent() { if (advLayer) advLayer.clearLayers(); },
+      // Подлететь к точке; lift — доля высоты карты, на которой окажется метка (чтобы её не закрывала карточка)
+      flyTo(lat, lng, zoom, lift) {
+        const size = map.getSize(), ll = L.latLng(lat, lng);
+        const pt = map.project(ll, zoom).add([0, size.y * (0.5 - (lift == null ? 0.5 : lift))]);
+        map.flyTo(map.unproject(pt, zoom), zoom, { duration: 1.4 });
       },
       resize() { setTimeout(() => map.invalidateSize(), 50); }
     };

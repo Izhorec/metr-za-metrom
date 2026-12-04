@@ -30,7 +30,8 @@ window.APP_CONFIG = {
   followEndpoint: "https://metr-follow.metr-za-metrom.workers.dev",
   followFallbackText: "Здравствуйте! Хочу следить за проектом «{name}». Напишите, пожалуйста, когда появятся новости",
   // Ссылка «Открыть в Telegram» (?startapp=) для браузера
-  startAppLink: "https://t.me/Metr_design_bot?startapp=",
+  // Прямая ссылка Mini App (short name «map» задан в BotFather): t.me/<бот>/<short_name>?startapp=<param>
+  startAppLink: "https://t.me/Metr_design_bot/map?startapp=",
 
   defaultCity: "spb",
   cities: {

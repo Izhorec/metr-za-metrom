@@ -20,12 +20,16 @@
   /* ---------- «Старт продаж»: месяц на карте с даты saleSince ---------- */
   const MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
   // saleSince + 1 календарный месяц (31.01 → 28/29.02); null, если даты нет
+  // Необязательное поле keepUntil (YYYY-MM-DD) продлевает показ: берётся более поздняя из двух дат (так проект остаётся на карте на время адвента)
   function saleUntil(p) {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.saleSince || "");
     if (p.status !== "sale" || !m) return null;
     const y = +m[1], mo = +m[2], d = +m[3];
     const last = new Date(y, mo + 1, 0).getDate();
-    return new Date(y, mo, Math.min(d, last));
+    let until = new Date(y, mo, Math.min(d, last));
+    const k = /^(\d{4})-(\d{2})-(\d{2})/.exec(p.keepUntil || "");
+    if (k) { const ku = new Date(+k[1], +k[2] - 1, +k[3]); if (ku > until) until = ku; }
+    return until;
   }
   // Объект виден по дату saleUntil включительно, со следующего дня скрывается
   function saleExpired(p) {
@@ -84,7 +88,7 @@
     if (inTelegram) {
       tg.onEvent("themeChanged", applyTheme);
       tg.BackButton.onClick(closeSheet);
-      tg.MainButton.onClick(() => state.current && !canFollow(state.current) && handleLead(state.current));
+      tg.MainButton.onClick(() => { if (state.adv && window.Advent) return window.Advent.vote(state.adv); if (state.current && !canFollow(state.current)) handleLead(state.current); });
     }
   }
 
@@ -147,9 +151,10 @@
   // «Хочу отслеживать» — только для «Анонс» и «Скоро старт»; у «Старт продаж» остаётся «Хочу расчёт»
   const canFollow = (p) => !!window.Follow && p.status !== "sale";
   const fact = (k, v, wide) => `<div class="fact${wide ? " wide" : ""}"><div class="k">${k}</div><div class="v">${esc(v || "—")}</div></div>`;
-  function openSheet(p) {
+  function openSheet(p, opts) {
     if (!p) return;
-    state.current = p; haptic("light");
+    const adv = opts && opts.advent ? opts.advent : null;
+    state.current = p; state.adv = adv; haptic("light");
     track("card_open", { id: p.id, name: p.name, city: p.city || state.city, status: p.status });
     let swiped = false;
     const imgs = p.images || [];
@@ -158,18 +163,19 @@
       : `<div class="gallery">${placeholder()}</div>`;
     $("#sheetContent").innerHTML = `${gallery}
       <div class="inner">
+        ${adv ? window.Advent.cardHead(adv) : ""}
         <h2>${esc(p.name)}</h2>
         <div class="dev">${esc(p.developer || "Застройщик не объявлен")}</div>
         ${tagsHtml(p)}
-        ${saleNotice(p)}
+        ${adv ? window.Advent.cardBody(adv) : saleNotice(p)}
         <div class="facts">
           ${fact("Район", districtText(p))}${fact("Класс", classText(p))}
           ${fact("Старт продаж", p.salesStart)}${fact("Сдача", p.completion)}
           ${fact("Адрес", p.address, true)}
         </div>
         ${priceBlock(p)}
-        <p class="desc">${esc(p.description || "")}</p>
-        ${canFollow(p) ? window.Follow.html(p) : (inTelegram ? "" : `<button class="cta" id="ctaBtn">Хочу расчёт</button>`)}
+        ${adv ? `<details class="adv-more"><summary>Подробнее о проекте</summary><p class="desc">${esc(p.description || "")}</p></details>` : `<p class="desc">${esc(p.description || "")}</p>`}
+        ${adv ? (canFollow(p) ? window.Follow.html(p) : "") + `<button class="cta${canFollow(p) ? " cta--second" : ""}" id="ctaBtn">Хочу расчёт</button>` : (canFollow(p) ? window.Follow.html(p) : (inTelegram ? "" : `<button class="cta" id="ctaBtn">Хочу расчёт</button>`))}
         <button class="ghost" id="closeBtn">Закрыть</button>
       </div>`;
     const slides = $("#sheetContent .slides");
@@ -181,18 +187,23 @@
     const cta = $("#ctaBtn"); if (cta) cta.addEventListener("click", () => handleLead(p));
     if (canFollow(p)) window.Follow.bind(p);
     $("#closeBtn").addEventListener("click", closeSheet);
+    if (adv) window.Advent.bindCard(adv, p);
     $("#sheet").scrollTop = 0;
+    $("#sheet").classList.toggle("sheet--adv", !!adv);
+    $("#sheetBackdrop").classList.toggle("adv", !!adv);
     $("#sheet").classList.add("open"); $("#sheet").setAttribute("aria-hidden", "false");
     $("#sheetBackdrop").classList.remove("hidden");
     if (inTelegram) {
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
       tg.BackButton.show();
-      if (canFollow(p)) tg.MainButton.hide();
+      if (adv) tg.MainButton.setParams({ text: "Голосовать", is_visible: true, is_active: true, color: accent });
+      else if (canFollow(p)) tg.MainButton.hide();
       else tg.MainButton.setParams({ text: "Хочу расчёт", is_visible: true, is_active: true, color: accent });
     }
   }
   function closeSheet() {
-    state.current = null;
+    state.current = null; state.adv = null;
+    $("#sheet").classList.remove("sheet--adv"); $("#sheetBackdrop").classList.remove("adv");
     $("#sheet").classList.remove("open"); $("#sheet").setAttribute("aria-hidden", "true");
     $("#sheetBackdrop").classList.add("hidden");
     if (inTelegram) { tg.BackButton.hide(); tg.MainButton.hide(); }
@@ -236,6 +247,14 @@
   let searchT;
 
   /* ---------- Ссылка на проект: ?p=, #p=, Telegram start_param ---------- */
+  // start_param: Telegram кладёт его в initDataUnsafe.start_param и в хеш tgWebAppStartParam (прямые ссылки t.me/<бот>/<app>?startapp=…)
+  function tgStartParam() {
+    try {
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) return String(tg.initDataUnsafe.start_param);
+      const m = /(?:^#|[&?])tgWebAppStartParam=([^&]+)/.exec(location.hash || "") || /[?&]tgWebAppStartParam=([^&]+)/.exec(location.search || "");
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch (e) { return ""; }
+  }
   function deepLinkId() {
     try {
       const q = new URLSearchParams(location.search);
@@ -249,9 +268,8 @@
           if (m) id = m[1];
         }
       }
-      if (!id && tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
-        id = String(tg.initDataUnsafe.start_param);
-      }
+      if (!id) id = tgStartParam();
+      if (/^adv([-_]|$)/i.test(id || "")) return "";   // ссылки адвента (adv-7) обрабатывает advent.js
       if (!id) return "";
       id = decodeURIComponent(id).trim();
       if (/^p-/i.test(id)) id = id.slice(2);
@@ -281,11 +299,19 @@
     openSheet(proj);
   }
 
-  fetch("data/projects.json?v=" + Date.now(), { cache: "no-cache" })
+  const ready = fetch("data/projects.json?v=" + Date.now(), { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((d) => { state.projects = (d.projects || []).filter((p) => STATUS_LABEL[p.status] && !saleExpired(p)); return mapReady; })
+    .then((d) => { state.all = d.projects || []; state.projects = state.all.filter((p) => STATUS_LABEL[p.status] && !saleExpired(p)); return mapReady; })
     .then(() => { render(); fitCity(); if (window.Follow) window.Follow.sync(); openDeepLink(); })
     .catch((e) => { console.error("Не удалось загрузить projects.json", e); toast("Не удалось загрузить данные"); });
 
-  window.__app = { state, openSheet, closeSheet, handleLead, saleUntil, saleExpired, get provider() { return provider; } };
+  /* ---------- Хуки для адвента (advent.js) ---------- */
+  function setCity(city) {
+    if (!CFG.cities[city] || city === state.city) return;
+    state.city = city;
+    document.querySelectorAll("#citySeg [data-city]").forEach((b) => b.classList.toggle("active", b.dataset.city === state.city));
+    render();
+  }
+
+  window.__app = { state, ready, setCity, cityOf, openSheet, closeSheet, toast, handleLead, saleUntil, saleExpired, get provider() { return provider; } };
 })();

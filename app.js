@@ -42,7 +42,9 @@
     return `<div class="sale-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>На карте до ${u.getDate()} ${MONTHS_GEN[u.getMonth()]}.</b> Потом этот объект можно будет найти только в личных сообщениях</div></div>`;
   }
   const SALE_FOOTNOTE = "Объекты в статусе «Старт продаж» держатся на карте месяц, дальше — только в личных сообщениях";
-  const state = { city: CFG.defaultCity, cls: "all", status: "all", q: "", view: "map", projects: [], current: null };
+  // Город без вкладки в CFG.cities (например, убранная «Москва») → город по умолчанию (СПб и ЛО)
+  const validCity = (c) => (c && CFG.cities[c] ? c : (CFG.cities[CFG.defaultCity] ? CFG.defaultCity : Object.keys(CFG.cities)[0]));
+  const state = { city: validCity(CFG.defaultCity), cls: "all", status: "all", q: "", view: "map", projects: [], current: null };
 
   /* ---------- Тема: Авто / Светлая / Тёмная ---------- */
   const THEME_KEY = "mzm-theme";
@@ -235,7 +237,7 @@
     const btns = document.querySelectorAll(`${sel} [data-${attr}]`);
     btns.forEach((b) => b.addEventListener("click", () => { btns.forEach((x) => x.classList.toggle("active", x === b)); haptic("light"); cb(b.dataset[attr]); }));
   }
-  bind("#citySeg", "city", (c) => { track("city_switch", { city: c }); state.city = c; closeSheet(); render(); fitCity(); });
+  bind("#citySeg", "city", (c) => { track("city_switch", { city: c }); state.city = validCity(c); closeSheet(); render(); fitCity(); });
   bind("#statusChips", "status", (v) => { track("filter_status", { status: v }); state.status = v; $("#saleHint").classList.toggle("hidden", v !== "sale"); render(); });
   bind("#statusChips", "class", (v) => { state.cls = v; render(); });
   bind("#viewSeg", "view", (v) => { if (v === "list") track("list_view"); state.view = v; $("#list").classList.toggle("hidden", v !== "list"); if (v === "map" && provider) provider.resize(); });
@@ -301,13 +303,19 @@
 
   const ready = fetch("data/projects.json?v=" + Date.now(), { cache: "no-cache" })
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then((d) => { state.all = d.projects || []; state.projects = state.all.filter((p) => STATUS_LABEL[p.status] && !saleExpired(p)); return mapReady; })
+    .then((d) => { state.all = d.projects || [];
+      // Показываем только проекты городов из CFG.cities (Москва и МО на карту не выводятся)
+      const REMOVED_CITIES = ["msk", "mo"];   // Москва и МО убраны с карты
+      const knownCity = (p) => !REMOVED_CITIES.includes(p.city) && !REMOVED_CITIES.includes(p.region)
+        && Object.keys(CFG.cities).some((c) => p.city === c || (CFG.cities[c].regions || []).includes(p.region));
+      state.projects = state.all.filter((p) => knownCity(p) && STATUS_LABEL[p.status] && !saleExpired(p)); return mapReady; })
     .then(() => { render(); fitCity(); if (window.Follow) window.Follow.sync(); openDeepLink(); })
     .catch((e) => { console.error("Не удалось загрузить projects.json", e); toast("Не удалось загрузить данные"); });
 
   /* ---------- Хуки для адвента (advent.js) ---------- */
   function setCity(city) {
-    if (!CFG.cities[city] || city === state.city) return;
+    city = validCity(city);
+    if (city === state.city) return;
     state.city = city;
     document.querySelectorAll("#citySeg [data-city]").forEach((b) => b.classList.toggle("active", b.dataset.city === state.city));
     render();

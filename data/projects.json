@@ -310,25 +310,30 @@
     {
       "id": "spb-kurskaya-11",
       "city": "spb",
-      "name": "Курская, 11/72",
+      "name": "Жилой дом на Курской, 11/72",
       "developer": null,
       "district": "Фрунзенский",
-      "address": "Курская ул., 11/72",
+      "address": "Курская ул., 11/72 (угол Воронежской ул.)",
       "classLabel": null,
       "status": "announce",
       "salesStart": "2027 (план)",
       "completion": null,
-      "description": "Реконструкция: старый фонд надстроят до 6 этажей, во дворе появится новая 7-этажная секция. 125 квартир и подземный паркинг на 37 мест. КГИОП согласовал эскизный проект.",
-      "internalNote": "Застройщик в посте не назван; данные со ссылкой на NSP.",
+      "description": "Реконструкция исторического доходного дома с банным комплексом на углу Курской и Воронежской улиц, рядом с метро «Обводный канал», напротив сквера. КГА согласовал облик: два корпуса вдоль улиц и дворовый корпус, здание реконструируют и надстроят. Квартиры и офисы, на первых этажах — нежилые помещения; 125 квартир и подземный паркинг на 37 мест. Лицевые фасады воссоздадут по историческим изображениям, линия застройки со стороны улиц не изменится, дворовые фасады — в современной стилистике. В 2010-х дом признали аварийным и расселили.",
+      "internalNote": "Застройщик в постах не назван. Пост 461 (30.09.2026): КГИОП согласовал эскизный проект. 21.12.2026: обновлено по посту 2502 (20.12.2026, КГА согласовал облик). Все 4 изображения поста 2502 — слайды с текстом (3 рендера + карта), в images добавлены кадрированные без текста фрагменты фото 2 и 4 (2.webp, 3.webp).",
       "sources": [
-        "https://t.me/Max_pro_flat/461"
+        "https://t.me/Max_pro_flat/461",
+        "https://t.me/Max_pro_flat/2502"
       ],
       "sourcePostUrl": "https://t.me/Max_pro_flat/461",
       "publishedAt": "2026-09-30T08:18:30+00:00",
       "images": [
+        "img/spb-kurskaya-11/2.webp",
+        "img/spb-kurskaya-11/3.webp",
         "img/spb-kurskaya-11/1.webp"
       ],
       "imageSources": [
+        "https://t.me/Max_pro_flat/2502 (фото 2, кадрировано без текста)",
+        "https://t.me/Max_pro_flat/2502 (фото 4, кадрировано без текста)",
         "https://cdn4.telesco.pe/file/dQKozBo5UemR5dRv2y5VXvyyqzi9lRj4wRW6HvMpgsoAb8yp9kGlIelgvmXoLGNJrDwnL07UFxif4gyWuTell1-ebMXjV8najyr5RYK3t43W6x4-DfJzTATe4AIHMjYumM_myy7NfR4REgGrnAaCXQwfB-AZpqwAPmzKyqfjN34Ri73smQ4TFGP6lCa_T4Jw35jlrsPI7XykiMk9MUFh77qPXYIbCtDaw67m3u5JxFSYiv1K8YB2Se5lqtOqnvm_1VffKLORPoRqKM-JEQsA3-shZ4-6bl7Fdz6pDQoVWGv1LtBKLnyC2t_XsePCQ8InbFGjHIeIi0CTtTfIXZ-t9g.jpg"
       ],
       "lat": 59.9103,
